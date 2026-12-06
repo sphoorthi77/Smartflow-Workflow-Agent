@@ -4,7 +4,7 @@
 
 A web application that reads an Excel or CSV spreadsheet, detects exceptions with fixed business rules, summarises the results and writes an editable status note, with human review before export.
 
-![Architecture](docs/architecture.png)
+Demo Video Link: https://drive.google.com/drive/folders/1DPSJghStMQc-iTXs6taKmEPCIMwiL9fg?usp=sharing
 
 ---
 
