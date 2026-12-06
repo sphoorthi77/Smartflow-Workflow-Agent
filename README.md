@@ -27,11 +27,10 @@ Demo Video Link: https://drive.google.com/drive/folders/1DPSJghStMQc-iTXs6taKmEP
 16. [Using the Web Interface](#16-using-the-web-interface)
 17. [API Reference](#17-api-reference)
 18. [Exports](#18-exports)
-19. [Screenshots](#19-screenshots)
-20. [Testing and Evaluation](#20-testing-and-evaluation)
-21. [Responsible Use](#21-responsible-use)
-22. [Troubleshooting](#22-troubleshooting)
-23. [Limitations and Future Improvements](#23-limitations-and-future-improvements)
+19. [Testing and Evaluation](#20-testing-and-evaluation)
+20. [Responsible Use](#21-responsible-use)
+21. [Troubleshooting](#22-troubleshooting)
+22. [Limitations and Future Improvements](#23-limitations-and-future-improvements)
 
 ---
 
