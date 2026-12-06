@@ -1,0 +1,27 @@
+Reference ID,Description,Due Date,Completion Date,Status,Amount,Owner
+INV-1001,Annual cloud hosting,2026-12-20,,Pending,1500.00,IT
+INV-1002,Office supplies,2026-11-10,2026-11-08,Completed,350.00,Admin
+INV-1003,Security audit,2026-12-31,,In Progress,10000.00,SecOps
+INV-1004,Legal retainer,2026-12-14,,Open,4200.00,Legal
+INV-1005,Closed vendor account,2026-10-01,2026-09-29,Closed,9999.99,Ops
+INV-1006,Q4 software license,2026-12-05,,Pending,2200.00,IT
+INV-1007,Overdue contractor bill,2026-10-15,,Open,4800.00,Eng
+INV-1008,Whitespace normalised date, 2026-11-28 ,,in_progress,"$1,200.00",Ops
+INV-1009,On hold overdue item,2026-11-20,,On Hold,800.00,Finance
+INV-1010,Due today exact boundary,2026-12-06,,Pending,750.00,Ops
+INV-1011,Due in 3 days,2026-12-09,,In Progress,3100.00,HR
+INV-1012,Due day 7 boundary,2026-12-13,,Open,600.00,IT
+INV-1013,,2026-12-22,,Pending,500.00,Admin
+,Missing reference ID,2026-12-25,,Open,900.00,Ops
+INV-1015,Missing status and due date,,,,450.00,Sales
+INV-DUP1,First duplicate entry,2026-12-28,,Pending,1100.00,Finance
+INV-DUP1,Second duplicate entry,2026-12-28,,Pending,1100.00,Finance
+INV-1018,Cancelled item clean,2026-11-01,,Cancelled,300.00,Ops
+INV-1019,Enterprise server purchase,2026-12-29,,Pending,"$10,000.01",IT
+INV-1020,Data center expansion,2026-12-18,2026-12-05,Completed,55000.00,Infra
+INV-1021,Unknown workflow state,2026-12-22,,Awaiting Signoff,1200.00,Legal
+INV-1022,Unrecognised status tag,2026-12-23,,Escalated_External,850.00,Support
+INV-1023,Corrupted date string,2026-13-45,,Pending,950.00,Ops
+INV-1024,Non-numeric amount string,2026-12-27,,Pending,TBD,Finance
+INV-DUP2,Overdue + High Value + Duplicate,2026-11-18,,Pending,24500.00,Finance
+INV-DUP2,"Due Shortly + Duplicate + Invalid Status? No, Pending",2026-12-08,,Pending,3500.00,Finance

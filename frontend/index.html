@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartFlow — Spreadsheet Workflow Automation</title>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">SF</div>
+        <div>
+          <h1>SmartFlow</h1>
+          <p class="brand-subtitle">Spreadsheet Exception Detection &amp; Status-Note Automation</p>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <span id="healthBadge" class="pill pill-muted">Checking backend...</span>
+        <span id="groqBadge" class="pill pill-muted">Groq: Checking...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Genuine Processing Stage Tracker -->
+    <section class="card stage-tracker-card" aria-label="Workflow processing status">
+      <div class="card-header-row">
+        <h2>Workflow Processing Pipeline</h2>
+        <span id="totalTimingBadge" class="timing-pill hidden"></span>
+      </div>
+      <ol id="stageList" class="stage-list">
+        <li class="stage-item" data-stage="uploaded"><span class="stage-dot"></span><span class="stage-label">File uploaded</span><span class="stage-time"></span></li>
+        <li class="stage-item" data-stage="inspected"><span class="stage-dot"></span><span class="stage-label">Spreadsheet inspected</span><span class="stage-time"></span></li>
+        <li class="stage-item" data-stage="mapped"><span class="stage-dot"></span><span class="stage-label">Column mapping completed</span><span class="stage-time"></span></li>
+        <li class="stage-item" data-stage="validated"><span class="stage-dot"></span><span class="stage-label">Data validation completed</span><span class="stage-time"></span></li>
+        <li class="stage-item" data-stage="rules_applied"><span class="stage-dot"></span><span class="stage-label">Exception rules applied</span><span class="stage-time"></span></li>
+        <li class="stage-item" data-stage="summary_generated"><span class="stage-dot"></span><span class="stage-label">Exception summary generated</span><span class="stage-time"></span></li>
+        <li class="stage-item" data-stage="note_prepared"><span class="stage-dot"></span><span class="stage-label">Status note prepared</span><span class="stage-time"></span></li>
+      </ol>
+    </section>
+
+    <!-- Global Alert Banner -->
+    <div id="globalAlert" class="alert hidden" role="alert"></div>
+
+    <!-- A. Upload Workspace -->
+    <section class="card" id="uploadSection">
+      <div class="card-header-row">
+        <div>
+          <h2>1. Upload Spreadsheet</h2>
+          <p class="section-desc">Upload an operational Excel (<code>.xlsx</code>, <code>.xls</code>) or CSV (<code>.csv</code>) file for inspection and deterministic rule evaluation.</p>
+        </div>
+        <div id="sheetSelectorWrap" class="sheet-selector hidden">
+          <label for="sheetSelect">Worksheet:</label>
+          <select id="sheetSelect"></select>
+        </div>
+      </div>
+
+      <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Upload spreadsheet by dropping or clicking to browse">
+        <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" hidden />
+        <div class="drop-zone-content">
+          <div class="upload-icon" aria-hidden="true">&#8679;</div>
+          <p class="drop-title">Drag and drop your spreadsheet here, or <button type="button" id="browseBtn" class="link-btn">browse files</button></p>
+          <p class="drop-hint">Supported formats: <strong>.xlsx</strong>, <strong>.xls</strong>, <strong>.csv</strong> (max 25 MB). Source files are never overwritten.</p>
+        </div>
+      </div>
+
+      <div id="fileSummaryBar" class="file-summary-bar hidden">
+        <div><strong>File:</strong> <span id="metaFilename">-</span></div>
+        <div><strong>Format:</strong> <span id="metaFormat">-</span></div>
+        <div><strong>Records:</strong> <span id="metaRows">-</span></div>
+        <div><strong>Columns:</strong> <span id="metaCols">-</span></div>
+        <div><strong>Exact Duplicate Rows:</strong> <span id="metaExactDups">-</span></div>
+        <div><strong>Read Time:</strong> <span id="metaReadMs">-</span></div>
+      </div>
+    </section>
+
+    <!-- B. Spreadsheet Preview -->
+    <section class="card hidden" id="previewSection">
+      <div class="card-header-row">
+        <div>
+          <h2>2. Spreadsheet Inspection &amp; Preview</h2>
+          <p class="section-desc">Column profiles, inferred data types, missing values, and first 10 source records.</p>
+        </div>
+        <div class="tab-group" role="tablist">
+          <button type="button" class="tab-btn active" data-preview-tab="profiles">Column Profiles</button>
+          <button type="button" class="tab-btn" data-preview-tab="samples">Sample Records</button>
+        </div>
+      </div>
+
+      <div id="profilesTab" class="table-wrap">
+        <table class="data-table" id="columnProfileTable">
+          <thead>
+            <tr>
+              <th>Column Name</th>
+              <th>Inferred Type</th>
+              <th>Non-Empty</th>
+              <th>Missing</th>
+              <th>Unique Values</th>
+              <th>Sample Values</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div id="samplesTab" class="table-wrap hidden">
+        <table class="data-table" id="sampleRecordsTable">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- C & D. Column Mapping and Rule Configuration -->
+    <section class="card hidden" id="configSection">
+      <div class="grid-2-col">
+        <!-- C. Column Mapping -->
+        <div>
+          <h2>3. Column Mapping</h2>
+          <p class="section-desc">Review auto-detected mappings or reassign columns. Partial mappings are supported.</p>
+          <div id="mappingList" class="mapping-list"></div>
+          <div id="mappingWarning" class="inline-notice hidden"></div>
+        </div>
+
+        <!-- D. Rule Configuration -->
+        <div>
+          <div class="card-header-row">
+            <h2>4. Business Rules Configuration</h2>
+            <div class="date-control">
+              <label for="processingDateInput">Processing Date:</label>
+              <input type="date" id="processingDateInput" />
+            </div>
+          </div>
+          <p class="section-desc">Enable, disable, and tune rules applicable to your mapped columns.</p>
+
+          <div id="activeRulesList" class="rules-list"></div>
+          <div id="unavailableRulesBox" class="unavailable-rules hidden">
+            <h4>Unavailable Rules (Require Unmapped Columns)</h4>
+            <ul id="unavailableRulesList"></ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <button type="button" id="runProcessingBtn" class="btn btn-primary btn-lg">
+          Run Validation &amp; Exception Engine
+        </button>
+        <span id="processingSpinner" class="spinner hidden">Processing spreadsheet...</span>
+      </div>
+    </section>
+
+    <!-- Results Workspace (Hidden until processed) -->
+    <div id="resultsWorkspace" class="hidden">
+      <!-- F. Dashboard -->
+      <section class="card" id="dashboardSection">
+        <div class="card-header-row">
+          <div>
+            <h2>5. Exception Analysis Dashboard</h2>
+            <p class="section-desc">Deterministic Pandas calculations distinguishing affected records from total exception instances.</p>
+          </div>
+          <span id="overallStatusBadge" class="status-badge">-</span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Total Records Processed</span>
+            <strong class="kpi-value" id="kpiTotalRecords">0</strong>
+          </div>
+          <div class="kpi-card kpi-warn">
+            <span class="kpi-label">Records With Exceptions</span>
+            <strong class="kpi-value" id="kpiAffectedRecords">0</strong>
+            <span class="kpi-sub" id="kpiAffectedRate">0% of records</span>
+          </div>
+          <div class="kpi-card kpi-ok">
+            <span class="kpi-label">Records Without Exceptions</span>
+            <strong class="kpi-value" id="kpiCleanRecords">0</strong>
+          </div>
+          <div class="kpi-card kpi-navy">
+            <span class="kpi-label">Total Exception Instances</span>
+            <strong class="kpi-value" id="kpiTotalInstances">0</strong>
+            <span class="kpi-sub" id="kpiMultiException">0 multi-exception records</span>
+          </div>
+        </div>
+
+        <div class="grid-2-col dashboard-details">
+          <div>
+            <h3>Category-Wise Breakdown</h3>
+            <div id="categoryChart" class="bar-chart"></div>
+            <div class="table-wrap">
+              <table class="data-table compact" id="categoryBreakdownTable">
+                <thead>
+                  <tr>
+                    <th>Category</th>
+                    <th>Affected Records</th>
+                    <th>Instances</th>
+                    <th>% of Records</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h3>Data-Quality &amp; Severity Summary</h3>
+            <div class="severity-strip" id="severityStrip"></div>
+            <div class="dq-summary-box" id="dqSummaryBox"></div>
+            <details class="dq-details">
+              <summary>View Data-Quality Issues &amp; Normalisation Audit Log</summary>
+              <div class="table-wrap dq-scroll">
+                <table class="data-table compact" id="dqIssuesTable">
+                  <thead>
+                    <tr><th>Row</th><th>Ref ID</th><th>Issue Type</th><th>Detail</th></tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <div class="table-wrap dq-scroll" style="margin-top: 10px;">
+                <table class="data-table compact" id="normalisationTable">
+                  <thead>
+                    <tr><th>Row</th><th>Field</th><th>Original</th><th>Normalised</th><th>Action</th></tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- G. Exception Explorer -->
+      <section class="card" id="explorerSection">
+        <div class="card-header-row">
+          <div>
+            <h2>6. Exception Explorer &amp; Record Review</h2>
+            <p class="section-desc">Inspect every flagged record, review all stacked exception reasons, and record review decisions.</p>
+          </div>
+          <span id="explorerCountBadge" class="pill pill-muted">0 records</span>
+        </div>
+
+        <div class="filter-bar">
+          <input type="text" id="filterSearch" placeholder="Search Reference ID or reason..." />
+          <select id="filterCategory">
+            <option value="">All Categories</option>
+          </select>
+          <select id="filterSeverity">
+            <option value="">All Severities</option>
+            <option value="Critical">Critical</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+          </select>
+          <select id="filterStatus">
+            <option value="">All Record Statuses</option>
+          </select>
+          <select id="filterReviewStatus">
+            <option value="">All Review Statuses</option>
+            <option value="Pending Review">Pending Review</option>
+            <option value="Approved">Approved</option>
+            <option value="Resolved">Resolved</option>
+            <option value="Escalated">Escalated</option>
+            <option value="Dismissed">Dismissed</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table" id="exceptionTable">
+            <thead>
+              <tr>
+                <th>Row</th>
+                <th>Reference ID</th>
+                <th>Record Status</th>
+                <th>Severity</th>
+                <th>Categories</th>
+                <th>Exception Reasons</th>
+                <th>Review Status</th>
+                <th>Inspect</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- H. Status Note Workspace -->
+      <section class="card" id="statusNoteSection">
+        <div class="card-header-row">
+          <div>
+            <h2>7. Status-Note Workspace</h2>
+            <p class="section-desc">Generated strictly from validated Python statistics. Optionally refine wording with Groq, edit manually, and approve.</p>
+          </div>
+          <div class="note-badges">
+            <span id="noteSourceBadge" class="pill pill-navy">Source: Deterministic</span>
+            <span id="noteApprovalBadge" class="pill pill-muted">Status: Draft</span>
+          </div>
+        </div>
+
+        <div class="note-toolbar">
+          <button type="button" id="refineGroqBtn" class="btn btn-secondary">
+            Refine Wording with Groq (Optional)
+          </button>
+          <button type="button" id="acceptGroqBtn" class="btn btn-outline hidden">Accept Groq Draft</button>
+          <button type="button" id="rejectGroqBtn" class="btn btn-outline hidden">Reject Groq Draft</button>
+          <button type="button" id="resetOriginalBtn" class="btn btn-outline">Reset to Python Draft</button>
+        </div>
+        <div id="groqStatusMsg" class="inline-notice hidden"></div>
+
+        <div class="grid-2-col note-panels">
+          <div>
+            <label class="field-label" for="originalDraftView">Original Python-Generated Draft (Read-Only Reference)</label>
+            <textarea id="originalDraftView" class="note-textarea readonly" rows="12" readonly></textarea>
+          </div>
+          <div>
+            <label class="field-label" for="editableNoteInput">Working / Final Approved Status Note (Editable)</label>
+            <textarea id="editableNoteInput" class="note-textarea" rows="12"></textarea>
+            <div class="note-actions">
+              <button type="button" id="saveNoteBtn" class="btn btn-outline">Save Edits</button>
+              <button type="button" id="approveNoteBtn" class="btn btn-primary">Approve Final Status Note</button>
+              <span id="approvedTimestamp" class="muted-small"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- I. Export Centre -->
+      <section class="card" id="exportSection">
+        <h2>8. Export Centre</h2>
+        <p class="section-desc">Download complete output files built from actual processing results and your latest review/note updates.</p>
+        <div class="export-grid">
+          <button type="button" class="export-card" data-export="excel">
+            <strong>Processed Excel Workbook (.xlsx)</strong>
+            <span>Original records + exception columns, filters, conditional formatting &amp; summary sheet</span>
+          </button>
+          <button type="button" class="export-card" data-export="pdf">
+            <strong>Executive PDF Report (.pdf)</strong>
+            <span>Formatted summary metrics, category breakdown, status note &amp; priority records</span>
+          </button>
+          <button type="button" class="export-card" data-export="status-note">
+            <strong>Approved Status Note (.txt)</strong>
+            <span>Clean text export of the reviewed/approved business update</span>
+          </button>
+          <button type="button" class="export-card" data-export="summary-csv">
+            <strong>Exception Summary Report (.csv)</strong>
+            <span>Structured metrics, category percentages &amp; data-quality counts</span>
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Record Inspection Modal -->
+  <div id="recordModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modalTitle">Record Exception Details</h3>
+        <button type="button" id="closeModalBtn" class="icon-btn" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
