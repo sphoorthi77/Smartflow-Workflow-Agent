@@ -305,19 +305,7 @@ Open **http://127.0.0.1:8000**. Interactive API docs are at http://127.0.0.1:800
 | `summary-csv` | Exception summary as CSV |
 | `summary-json` | Exception summary as JSON |
 
-## 19. Screenshots
-| | |
-|---|---|
-| ![Upload](docs/screenshots/upload.png) | ![Inspection](docs/screenshots/inspection.png) |
-| Upload and pipeline tracker | Spreadsheet inspection |
-| ![Mapping](docs/screenshots/mapping.png) | ![Dashboard](docs/screenshots/dashboard.png) |
-| Column mapping and rules | Exception dashboard |
-| ![Explorer](docs/screenshots/explorer.png) | ![Note](docs/screenshots/status-note.png) |
-| Exception Explorer | Status-note workspace |
-| ![Export](docs/screenshots/export.png) | |
-| Export Centre | |
-
-## 20. Testing and Evaluation
+## 19. Testing and Evaluation
 ### Automated tests
 ```bash
 python -m pytest -v
@@ -356,7 +344,7 @@ I wrote 26 spreadsheet records and 4 error-handling cases, with the expected res
 
 The full table is in `evaluation/EVALUATION_REPORT.md`.
 
-## 21. Responsible Use
+## 20. Responsible Use
 | Area | What the project does |
 |---|---|
 | Data sent to AI | Only validated summary figures and the draft note go to the optional Groq step, never the spreadsheet rows |
@@ -368,7 +356,7 @@ The full table is in `evaluation/EVALUATION_REPORT.md`.
 | Secrets | The API key is in `.env`, excluded from Git, and never returned by the API |
 | Storage | Uploaded files live in server memory only and are cleared on restart |
 
-## 22. Troubleshooting
+## 21. Troubleshooting
 | Problem | Likely cause and fix |
 |---|---|
 | "Unsupported file format" | Only `.xlsx`, `.xls` and `.csv` are accepted |
@@ -378,7 +366,7 @@ The full table is in `evaluation/EVALUATION_REPORT.md`.
 | Dates look wrong | Slash dates such as 03/04/2026 are read month-first; use ISO dates or real Excel dates |
 | Everything disappeared | Sessions are in memory and clear when the server restarts |
 
-## 23. Limitations and Future Improvements
+## 22. Limitations and Future Improvements
 - Ambiguous slash dates rely on month-first parsing; a per-column DMY/MDY selector would fix this
 - Sessions are in memory only; SQLite persistence would allow a multi-day audit history
 - One sheet of a multi-sheet workbook is processed at a time
